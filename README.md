@@ -4,6 +4,20 @@ Record terminal sessions, edit them, and play them back in the browser — pixel
 
 Replay captures raw terminal output alongside pre-rendered screen snapshots, so playback is a faithful frame-by-frame reproduction of exactly what appeared on screen. Editing operations (cut, speed change, text replacement) work on the raw byte stream and re-render through xterm, preserving full terminal fidelity.
 
+## Why not asciinema?
+
+asciinema records raw terminal bytes and re-interprets them through a virtual terminal emulator in the browser. That's fine for sharing quick clips, but it falls apart when you need to *edit* recordings or care about visual fidelity.
+
+Replay takes a different approach: **pre-render every frame during recording**, store both the raw bytes and the rendered snapshots, and play back the snapshots directly to canvas. This unlocks things asciinema can't do:
+
+- **Pixel-perfect playback.** Frames are rendered once by xterm.js at record time and replayed exactly. No emulator mismatch, no rendering differences across browsers.
+- **Instant seeking.** Keyframe indexes and frame diffs mean jumping to any point is a binary search, not replaying minutes of terminal output from the start.
+- **Real editing.** Cut sections, speed up segments, find-and-replace text in raw output or rendered frames, all from a CLI pipeline or interactive TUI. Edits re-render through xterm-headless, so the output is always correct. asciinema has no editor — cutting events from the middle of a recording corrupts terminal state.
+- **Canvas rendering with window chrome.** The `<replay-player>` web component renders to `<canvas>` with proper font metrics, Retina scaling, and macOS-style window chrome. It looks like a native terminal screenshot that moves.
+- **No WASM in the browser.** Replay's player is pure JS. asciinema ships a Rust terminal emulator compiled to WebAssembly.
+
+The tradeoff is file size — pre-rendered frames are larger than raw bytes. But if you're producing polished terminal demos for docs, marketing, or presentations, that's a trade worth making.
+
 ## Packages
 
 | Package | Description |
