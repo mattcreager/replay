@@ -10,11 +10,34 @@ import type { Recording, TimedEvent } from './recording.js';
 export function cut(rec: Recording, startMs: number, endMs: number): number {
   const before = rec.events.length;
 
-  // For beginning cuts (startMs === 0): remove EVERYTHING.
-  // The terminal starts fresh. Events after the cut render on a blank screen.
-  // For mid-recording cuts: keep "o" events (collapsed) to preserve terminal state.
+  // For beginning cuts (startMs === 0): find the last screen-clearing "o" event
+  // before the cut point and keep it + everything after. This preserves the
+  // terminal setup (prompt, colors, etc.) without showing the cut content.
   if (startMs === 0) {
-    rec.events = rec.events.filter(ev => ev.time >= endMs);
+    // Find the last clear-screen event before endMs
+    let lastClearIdx = -1;
+    for (let i = 0; i < rec.events.length; i++) {
+      const ev = rec.events[i];
+      if (ev.time >= endMs) break;
+      if (ev.type === 'o' && typeof ev.data === 'string' &&
+          (ev.data.includes('\x1b[2J') || ev.data.includes('\x1b[3J'))) {
+        lastClearIdx = i;
+      }
+    }
+
+    if (lastClearIdx >= 0) {
+      // Keep the clear event and everything after it
+      const clearTime = rec.events[lastClearIdx].time;
+      rec.events = rec.events.filter((ev, idx) => idx >= lastClearIdx);
+      // Shift all timestamps so recording starts at 0
+      const offset = rec.events[0]?.time ?? 0;
+      for (const ev of rec.events) {
+        ev.time = Math.max(0, ev.time - offset);
+      }
+    } else {
+      // No clear found — just remove everything
+      rec.events = rec.events.filter(ev => ev.time >= endMs);
+    }
   } else {
     // Tag as mute range for re-render
     if (!(rec as any)._muteRanges) (rec as any)._muteRanges = [];

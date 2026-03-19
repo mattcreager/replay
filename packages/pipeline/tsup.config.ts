@@ -16,4 +16,11 @@ export default defineConfig([
     sourcemap: true,
     external: ['@xterm/headless'],
   },
+  {
+    entry: ['src/cli-tui.ts'],
+    format: ['esm'],
+    banner: { js: '#!/usr/bin/env node' },
+    sourcemap: true,
+    external: ['@xterm/headless'],
+  },
 ]);

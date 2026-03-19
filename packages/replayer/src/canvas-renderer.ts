@@ -67,8 +67,8 @@ export class CanvasRenderer {
     canvas.height = Math.ceil(height * this.dpr);
 
     if (canvas instanceof HTMLCanvasElement) {
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      canvas.style.width = '100%';
+      canvas.style.height = 'auto';
     }
 
     this.ctx.scale(this.dpr, this.dpr);

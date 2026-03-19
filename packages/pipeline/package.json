@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "type": "module",
   "bin": {
-    "replay-edit": "./dist/cli.js"
+    "replay-edit": "./dist/cli.js",
+    "replay-tui": "./dist/cli-tui.js"
   },
   "exports": {
     ".": {
