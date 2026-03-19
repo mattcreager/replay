@@ -1,0 +1,30 @@
+{
+  "name": "@replay/replayer",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/replay-player.js",
+      "require": "./dist/replay-player.umd.cjs"
+    },
+    "./style.css": "./dist/replay-player.css"
+  },
+  "main": "./dist/replay-player.umd.cjs",
+  "module": "./dist/replay-player.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@replay/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vite-plugin-dts": "^4.3.0"
+  }
+}
